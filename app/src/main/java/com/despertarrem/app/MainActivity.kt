@@ -2,6 +2,7 @@ package com.despertarrem.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
@@ -28,21 +29,17 @@ import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class MainActivity : AppCompatActivity(), MonitorService.Listener {
+class MainActivity : Activity(), MonitorService.Listener {
 
     private companion object {
         const val FLAG_ASKED_PERMS = "askedPermissionsOnce"
         const val FLAG_STEP3 = "guideHyperOsDone"
         const val FLAG_STEP4 = "guideLockDone"
+        const val REQ_PERMISSIONS = 100
     }
 
     private lateinit var rootContainer: View
@@ -106,10 +103,14 @@ class MainActivity : AppCompatActivity(), MonitorService.Listener {
         }
     }
 
-    private val permLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { grants ->
-        val micOk = grants[Manifest.permission.RECORD_AUDIO] == true || hasMicPermission()
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_PERMISSIONS) return
+        val micOk = hasMicPermission()
         val shouldStart = pendingStartAfterPerm
         val allOk = micOk && hasNotifPermission()
         pendingStartAfterPerm = false
@@ -205,11 +206,7 @@ class MainActivity : AppCompatActivity(), MonitorService.Listener {
     }
 
     private fun applyEdgeToEdgeInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
-            val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(sys.left, sys.top, sys.right, sys.bottom)
-            insets
-        }
+        rootContainer.padForSystemBars()
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -429,11 +426,11 @@ class MainActivity : AppCompatActivity(), MonitorService.Listener {
     }
 
     private fun hasMicPermission(): Boolean =
-        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     private fun hasNotifPermission(): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         } else true
 
     private fun missingPermissions(): List<String> {
@@ -447,7 +444,7 @@ class MainActivity : AppCompatActivity(), MonitorService.Listener {
 
     private fun requestMissingPermissions() {
         val needed = missingPermissions()
-        if (needed.isNotEmpty()) permLauncher.launch(needed.toTypedArray())
+        if (needed.isNotEmpty()) requestPermissions(needed.toTypedArray(), REQ_PERMISSIONS)
     }
 
     private fun requestPermissionsAndStart() {
@@ -464,7 +461,7 @@ class MainActivity : AppCompatActivity(), MonitorService.Listener {
         val intent = Intent(this, MonitorService::class.java).apply {
             action = MonitorService.ACTION_START
         }
-        ContextCompat.startForegroundService(this, intent)
+        startForegroundService(intent)
     }
 
     private fun sendServiceAction(action: String) {
@@ -472,7 +469,7 @@ class MainActivity : AppCompatActivity(), MonitorService.Listener {
             this.action = action
         }
         if (action == MonitorService.ACTION_TEST_ALARM || action == MonitorService.ACTION_START) {
-            ContextCompat.startForegroundService(this, intent)
+            startForegroundService(intent)
         } else {
             startService(intent)
         }
@@ -558,13 +555,13 @@ class MainActivity : AppCompatActivity(), MonitorService.Listener {
         val done = listOf(step1, step2, step3, step4).count { it }
         tvChecklist.text = if (done == 4) "Tudo pronto para a noite" else "$done de 4 passos concluídos"
         tvChecklist.setTextColor(
-            ContextCompat.getColor(this, if (done == 4) R.color.accent_green else R.color.accent_amber)
+            getColor(if (done == 4) R.color.accent_green else R.color.accent_amber)
         )
     }
 
     private fun renderStep(view: TextView, label: String, done: Boolean) {
         view.text = if (done) "✓ $label" else label
-        view.setTextColor(ContextCompat.getColor(this, if (done) R.color.accent_green else R.color.text_primary))
+        view.setTextColor(getColor(if (done) R.color.accent_green else R.color.text_primary))
     }
 
     private fun enterNightMode() {
@@ -594,24 +591,24 @@ class MainActivity : AppCompatActivity(), MonitorService.Listener {
     override fun onSnapshot(snapshot: MonitorSnapshot) {
         if (snapshot.alarmRinging) {
             tvStatusBadge.text = "ALARME!"
-            tvStatusBadge.setTextColor(ContextCompat.getColor(this, R.color.accent_red))
+            tvStatusBadge.setTextColor(getColor(R.color.accent_red))
             tvStatusBadge.setBackgroundResource(R.drawable.bg_chip_idle)
             tvNightStatus.text = "ALARME!"
         } else if (snapshot.calibrating) {
             tvStatusBadge.text = "CALIBRANDO"
-            tvStatusBadge.setTextColor(ContextCompat.getColor(this, R.color.accent_amber))
+            tvStatusBadge.setTextColor(getColor(R.color.accent_amber))
             tvStatusBadge.setBackgroundResource(R.drawable.bg_chip_idle)
             val pct = (snapshot.calibrationProgress * 100).toInt()
             tvCalibStatus.text = "Fique em silencio... calibrando ruido do quarto ($pct%)"
         } else if (snapshot.running) {
             tvStatusBadge.text = "MONITORANDO"
-            tvStatusBadge.setTextColor(ContextCompat.getColor(this, R.color.accent_cyan))
+            tvStatusBadge.setTextColor(getColor(R.color.accent_cyan))
             tvStatusBadge.setBackgroundResource(R.drawable.bg_chip_active)
             tvCalibStatus.text = "Pode bloquear a tela. Deixe o celular proximo ao travesseiro."
             tvNightStatus.text = "MONITORANDO"
         } else {
             tvStatusBadge.text = "PARADO"
-            tvStatusBadge.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            tvStatusBadge.setTextColor(getColor(R.color.text_secondary))
             tvStatusBadge.setBackgroundResource(R.drawable.bg_chip_idle)
             tvCalibStatus.text = snapshot.errorText ?: "Toque em Iniciar para armar o microfone antes de dormir."
             tvNightStatus.text = "PARADO"

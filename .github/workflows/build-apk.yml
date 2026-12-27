@@ -50,9 +50,8 @@ jobs:
           echo "KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
 
       - name: Compilar APK de release
-        env:
-          VERSION_CODE: ${{ github.run_number }}
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        # 100 + numero do build: sempre maior que o do APK 1.1.0 publicado a mao (10)
+        run: VERSION_CODE=$((100 + GITHUB_RUN_NUMBER)) gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Verificar assinatura e permissoes
         run: |

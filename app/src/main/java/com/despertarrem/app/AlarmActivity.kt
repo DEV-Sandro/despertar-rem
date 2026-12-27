@@ -2,6 +2,8 @@ package com.despertarrem.app
 
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
@@ -11,15 +13,11 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
-import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class AlarmActivity : AppCompatActivity() {
+class AlarmActivity : Activity() {
 
     private var flashAnim: ValueAnimator? = null
 
@@ -29,11 +27,7 @@ class AlarmActivity : AppCompatActivity() {
         setContentView(R.layout.activity_alarm)
 
         val root = findViewById<View>(R.id.alarmRoot)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(sys.left + 28, sys.top + 28, sys.right + 28, sys.bottom + 28)
-            insets
-        }
+        root.padForSystemBars(extraPx = 28)
 
         val tvClock = findViewById<TextView>(R.id.tvAlarmClock)
         tvClock.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
@@ -63,13 +57,13 @@ class AlarmActivity : AppCompatActivity() {
             sendAction(MonitorService.ACTION_STOP)
             finish()
         }
+    }
 
-        // Prevent accidental back press while half-asleep
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                // Intentionally ignored
-            }
-        })
+    // Prevent accidental back press while half-asleep
+    @SuppressLint("MissingSuperCall", "GestureBackNavigation")
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // Intentionally ignored
     }
 
     private fun configureWakeScreen() {

@@ -9,17 +9,17 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.drawable.Icon
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
-import androidx.core.app.NotificationCompat
-import androidx.core.app.ServiceCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -198,13 +198,17 @@ class MonitorService : Service() {
 
     private fun ensureForeground() {
         val notif = buildMonitoringNotification()
-        ServiceCompat.startForeground(
-            this,
-            NOTIF_MONITOR_ID,
-            notif,
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            startForeground(NOTIF_MONITOR_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        } else {
+            startForeground(NOTIF_MONITOR_ID, notif)
+        }
     }
+
+    private fun notificationAction(title: String, intent: PendingIntent): Notification.Action =
+        Notification.Action.Builder(
+            Icon.createWithResource(this, R.drawable.ic_notification), title, intent
+        ).build()
 
     private fun buildMonitoringNotification(): Notification {
         val openIntent = Intent(this, MainActivity::class.java)
@@ -224,16 +228,16 @@ class MonitorService : Service() {
             "Ouvindo ${config.requiredPuffs} bufadas curtas (tela bloqueada OK)"
         }
 
-        return NotificationCompat.Builder(this, CHANNEL_MONITOR)
+        return Notification.Builder(this, CHANNEL_MONITOR)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Despertar REM ativo")
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openPi)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(R.drawable.ic_notification, "Parar", stopPi)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .addAction(notificationAction("Parar", stopPi))
             .build()
     }
 
@@ -265,7 +269,7 @@ class MonitorService : Service() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notif = NotificationCompat.Builder(this, CHANNEL_ALARM)
+        val notif = Notification.Builder(this, CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Monitoramento interrompido")
             .setContentText("O sistema fechou o app. Toque para abrir e iniciar de novo.")
@@ -467,18 +471,17 @@ class MonitorService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val alarmNotif = NotificationCompat.Builder(this, CHANNEL_ALARM)
+        val alarmNotif = Notification.Builder(this, CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("ACORDE! — Despertar REM")
             .setContentText(reason)
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setFullScreenIntent(fullScreenPi, true)
             .setContentIntent(fullScreenPi)
-            .addAction(R.drawable.ic_notification, "Desligar (vigiar)", dismissPi)
-            .addAction(R.drawable.ic_notification, "Parar tudo", stopPi)
+            .addAction(notificationAction("Desligar (vigiar)", dismissPi))
+            .addAction(notificationAction("Parar tudo", stopPi))
             .build()
 
         nm.notify(NOTIF_ALARM_ID, alarmNotif)
@@ -526,7 +529,7 @@ class MonitorService : Service() {
         nm.cancel(NOTIF_ALARM_ID)
 
         releaseWakeLock()
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopForeground(STOP_FOREGROUND_REMOVE)
         appendLog("Monitoramento encerrado.")
         emit(
             MonitorSnapshot(
