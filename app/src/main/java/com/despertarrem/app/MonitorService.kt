@@ -51,6 +51,7 @@ class MonitorService : Service() {
         const val ACTION_CALIBRATE = "com.despertarrem.app.CALIBRATE"
         const val ACTION_TEST_ALARM = "com.despertarrem.app.TEST_ALARM"
         const val ACTION_DISMISS_RESUME = "com.despertarrem.app.DISMISS_RESUME"
+        const val ACTION_FALSE_ALARM = "com.despertarrem.app.FALSE_ALARM"
         const val ACTION_UPDATE_CONFIG = "com.despertarrem.app.UPDATE_CONFIG"
 
         private const val CHANNEL_MONITOR = "despertar_rem_monitor"
@@ -141,7 +142,7 @@ class MonitorService : Service() {
             }
             ACTION_CALIBRATE -> {
                 detector?.startCalibration(SystemClock.elapsedRealtime())
-                appendLog("Calibrando silencio por 4s...")
+                appendLog("Calibrando o ruido por 8s...")
             }
             ACTION_TEST_ALARM -> {
                 config = AppPrefs.load(this)
@@ -149,6 +150,14 @@ class MonitorService : Service() {
                 triggerAlarm("Teste manual")
             }
             ACTION_DISMISS_RESUME -> {
+                dismissAlarm(resumeMonitoring = true)
+            }
+            ACTION_FALSE_ALARM -> {
+                val raised = (config.deltaDb + 2f).coerceAtMost(20f)
+                config = config.copy(presetId = "custom", deltaDb = raised)
+                AppPrefs.save(this, config)
+                detector?.updateConfig(config)
+                appendLog(String.format(Locale.US, "Alarme falso: folga subiu para +%.1f dB", raised))
                 dismissAlarm(resumeMonitoring = true)
             }
             ACTION_UPDATE_CONFIG -> {
@@ -258,7 +267,10 @@ class MonitorService : Service() {
         isRunning = true
         isAlarmRinging = false
         keepRecording = true
-        detector = PuffDetector(config, SAMPLE_RATE)
+        // Calibra sempre ao iniciar: o ruido (ventilador, rua) muda de uma noite para outra
+        detector = PuffDetector(config, SAMPLE_RATE).apply {
+            startCalibration(SystemClock.elapsedRealtime())
+        }
 
         appendLog("Monitoramento iniciado (fonte: ${audioSourceLabel(config.audioSourceMode)}).")
         startAudioLoop()

@@ -52,6 +52,19 @@
         android:textStyle="bold" />
 
     <Button
+        android:id="@+id/btnFalseAlarm"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_button_secondary"
+        android:text="FOI ALARME FALSO
+(Deixar menos sensivel)"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <Button
         android:id="@+id/btnDismissStopAll"
         android:layout_width="match_parent"
         android:layout_height="52dp"

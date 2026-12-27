@@ -53,6 +53,11 @@ class AlarmActivity : Activity() {
             finish()
         }
 
+        findViewById<Button>(R.id.btnFalseAlarm).setOnClickListener {
+            sendAction(MonitorService.ACTION_FALSE_ALARM)
+            finish()
+        }
+
         findViewById<Button>(R.id.btnDismissStopAll).setOnClickListener {
             sendAction(MonitorService.ACTION_STOP)
             finish()

@@ -150,6 +150,9 @@ class MainActivity : Activity(), MonitorService.Listener {
 
     override fun onResume() {
         super.onResume()
+        // O botao "Foi alarme falso" muda a sensibilidade fora desta tela
+        config = AppPrefs.load(this)
+        renderConfigToUi()
         updateChecklist()
     }
 
@@ -599,7 +602,7 @@ class MainActivity : Activity(), MonitorService.Listener {
             tvStatusBadge.setTextColor(getColor(R.color.accent_amber))
             tvStatusBadge.setBackgroundResource(R.drawable.bg_chip_idle)
             val pct = (snapshot.calibrationProgress * 100).toInt()
-            tvCalibStatus.text = "Fique em silencio... calibrando ruido do quarto ($pct%)"
+            tvCalibStatus.text = "Deixe o ventilador ligado e fique quieto... calibrando ($pct%)"
         } else if (snapshot.running) {
             tvStatusBadge.text = "MONITORANDO"
             tvStatusBadge.setTextColor(getColor(R.color.accent_cyan))

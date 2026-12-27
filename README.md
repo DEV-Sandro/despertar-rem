@@ -5,7 +5,7 @@ Aplicativo Android nativo para detectar **bufadas/sopros curtos e leves em seque
 ## O que este projeto faz
 - **Foreground Service de microfone (`foregroundServiceType="microphone"`)** + **`PARTIAL_WAKE_LOCK`** para manter o audio sendo analisado com a tela bloqueada.
 - **Alarme que fura o silencioso (`AudioAttributes.USAGE_ALARM`)**: sirene sintetica em tempo real (sem arquivos MP3 externos) ou toque de alarme do sistema + vibracao continua + tela de alarme em tela cheia (`fullScreenIntent`) que acende o visor por cima do bloqueio.
-- **Algoritmo adaptativo** com calibracao de ruido (4s), 3 perfis (`Super leve`, `Padrao`, `Sopro forte`), filtro anti-ruido continuo e histerese.
+- **Algoritmo adaptativo** com calibracao automatica de ruido ao iniciar (8s), filtro do ronco grave de ventilador e vento, 3 perfis (`Super leve`, `Padrao`, `Sopro forte`), filtro anti-ruido continuo e histerese.
 - **Modo Cabeceira** (tela OLED preta super fraca), visualizador de energia em tempo real e checklist rapido para **POCO / Xiaomi HyperOS**.
 
 ---

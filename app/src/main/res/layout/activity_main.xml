@@ -150,7 +150,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_button_secondary"
-                    android:text="Calibrar (4s)"
+                    android:text="Calibrar (8s)"
                     android:textAllCaps="false"
                     android:textColor="@color/text_primary"
                     android:textSize="12sp" />
