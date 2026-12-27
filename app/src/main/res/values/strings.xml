@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Despertar REM</string>
+    <string name="subtitle">Detector de bufadas curtas (funciona com tela bloqueada)</string>
+    <string name="channel_monitor_name">Monitoramento ativo</string>
+    <string name="channel_monitor_desc">Mantem o microfone ouvindo o gatilho de respiracao em segundo plano</string>
+    <string name="channel_alarm_name">Alarme Despertar REM</string>
+    <string name="channel_alarm_desc">Alerta sonoro e vibratorio imediato ao detectar a sequencia de bufadas</string>
+</resources>

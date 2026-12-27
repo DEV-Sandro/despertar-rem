@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alarmRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/accent_red_dark"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <TextView
+        android:id="@+id/tvAlarmTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="ACORDE!"
+        android:textColor="@color/white"
+        android:textSize="48sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvAlarmSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:text="Sequencia de bufadas detectada"
+        android:textColor="#FEE2E2"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/tvAlarmClock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="03:00"
+        android:textColor="@color/white"
+        android:textSize="32sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/btnDismissResume"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_marginTop="48dp"
+        android:background="@drawable/bg_button_secondary"
+        android:text="DESLIGAR ALARME
+(Continuar vigiando)"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/btnDismissStopAll"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_chip_idle"
+        android:text="PARAR TUDO"
+        android:textAllCaps="false"
+        android:textColor="#FCA5A5"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+</LinearLayout>
